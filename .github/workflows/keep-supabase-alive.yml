@@ -1,0 +1,22 @@
+{
+"name": "Keep Supabase Alive",
+"on": {
+"schedule": [
+{
+"cron": "0 2 * * 1,4"
+}
+],
+"workflow_dispatch": {}
+},
+"jobs": {
+"ping-supabase": {
+"runs-on": "ubuntu-latest",
+"steps": [
+{
+"name": "Ping Supabase Database",
+"run": "curl -f -s -S -X GET 'https://iyqmurdgbsrhaggtwrub.supabase.co/rest/v1/profiles?select=*&limit=1' -H 'apikey: sb_publishable_vfa92rWZX43Yw6YaOg2Fig_7KQ66lMz' -H 'Authorization: Bearer sb_publishable_vfa92rWZX43Yw6YaOg2Fig_7KQ66lMz'"
+}
+]
+}
+}
+}
