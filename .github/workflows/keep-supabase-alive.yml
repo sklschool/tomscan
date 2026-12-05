@@ -14,7 +14,7 @@
 "steps": [
 {
 "name": "Ping Supabase Database",
-"run": "curl -f -s -S -X GET 'https://iyqmurdgbsrhaggtwrub.supabase.co/rest/v1/profiles?select=*&limit=1' -H 'apikey: sb_publishable_vfa92rWZX43Yw6YaOg2Fig_7KQ66lMz' -H 'Authorization: Bearer sb_publishable_vfa92rWZX43Yw6YaOg2Fig_7KQ66lMz'"
+"run": "curl -f -s -S -X GET 'https://iyqmurdgbsrhaggtwrub.supabase.co/rest/v1/profiles?select=*&limit=1' -H 'apikey: sb_publishable_vfa92rWZX43Yw6YaOg2Fig_7KQ66lMz'"
 }
 ]
 }
