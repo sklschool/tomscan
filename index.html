@@ -339,8 +339,8 @@ main{padding:14px 12px 20px}
 </div>
 <div class="seg">
     <button id="sc-d" class="act" onclick="setMode('scan','daily')">กิจกรรมรายวัน</button>
-    <button id="sc-s" onclick="setMode('scan','score')">ชิ้นงาน/คะแนน</button>
-    <button id="sc-b" onclick="setMode('scan','behavior')">พฤติกรรม/แต้ม</button>
+    <button id="sc-s" class="act" onclick="setMode('scan','score')">ชิ้นงาน/คะแนน</button>
+    <button id="sc-b" class="act" onclick="setMode('scan','behavior')">พฤติกรรม/แต้ม</button>
 </div>
 <div id="sc-daily">
     <div class="row">
@@ -384,7 +384,7 @@ main{padding:14px 12px 20px}
 <div class="seg">
     <button id="ck-d" class="act" onclick="setMode('check','daily')">กิจกรรมรายวัน</button>
     <button id="ck-s" class="act" onclick="setMode('check','score')">ชิ้นงาน/คะแนน</button>
-    <button id="ck-b" onclick="setMode('check','behavior')">พฤติกรรม/แต้ม</button>
+    <button id="ck-b" class="act" onclick="setMode('check','behavior')">พฤติกรรม/แต้ม</button>
 </div>
 <label>ห้องเรียน</label><select id="chk-class" onchange="onChkClassChange()"></select>
 <div id="ck-daily"><label>กิจกรรม</label><select id="chk-act"></select></div>
@@ -476,8 +476,8 @@ main{padding:14px 12px 20px}
 
     <div class="seg" style="margin-bottom:8px">
         <button id="rp-d" class="act" onclick="setMode('reports','daily')">กิจกรรมรายวัน</button>
-        <button id="rp-s" onclick="setMode('reports','score')">ชิ้นงาน/คะแนน</button>
-        <button id="rp-b" onclick="setMode('reports','behavior')">พฤติกรรม/แต้ม</button>
+        <button id="rp-s" class="act" onclick="setMode('reports','score')">ชิ้นงาน/คะแนน</button>
+        <button id="rp-b" class="act" onclick="setMode('reports','behavior')">พฤติกรรม/แต้ม</button>
     </div>
     
     <div class="row" style="margin-bottom: 4px;">
@@ -1087,7 +1087,9 @@ async function doLogin() {
 function gate(u) {
     me=u; 
     Swal.close();
-    if(SRC==='local') { const d=L(); d.sess={src:'local',me}; LS(d); }
+    const d=L(); 
+    d.sess={src:SRC, me}; 
+    LS(d);
     resetIdleTimer();
     start();
 }
@@ -1106,7 +1108,8 @@ async function logout(){
 async function start(){
  try {
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
-  if(me && me.name) $('uname').textContent=me.name;
+  const displayName = me?.name || me?.user_metadata?.name || (me?.email ? shown(me.email) : 'ผู้ใช้');
+  $('uname').textContent = displayName;
   const admin=me?.role==='admin';
   $('sub').textContent=admin?'ระบบผู้ดูแล (Admin)':'เช็คชื่อ/เช็คงาน 2IN1';
   
@@ -1312,11 +1315,11 @@ function updateDash(){
   $('dash-total').textContent = ws.students ? ws.students.length : 0;
   const d=today(), isDaily=mode.scan==='daily', isBeh=mode.scan==='behavior';
   const item = isDaily ? $('scan-act').value : (isBeh ? $('scan-beh').value : $('scan-asg').value);
-  const scanActCls = isDaily && $('scan-act-cls') ? $('scan-act-cls').value : '';
+  const fCls = isDaily && $('scan-act-cls') ? $('scan-act-cls').value : '';
   if(!item){ $('dash-scan').textContent = 0; }
   else {
-   const stuInCls = scanActCls ? new Set((ws.students||[]).filter(s=>s.class===scanActCls).map(s=>s.code)) : null;
-   const scanned = new Set(ws.logs.filter(l => l.date === d && l.type === (isDaily?'daily':(isBeh?'behavior':'score')) && l.item === item && (isDaily?l.value!=='ขาด':true) && (!stuInCls || stuInCls.has(l.code))).map(l => l.code)).size;
+   const clsCodes = fCls ? new Set((ws.students||[]).filter(s=>s.class===fCls).map(s=>s.code)) : null;
+   const scanned = new Set(ws.logs.filter(l => l.date === d && l.type === (isDaily?'daily':(isBeh?'behavior':'score')) && l.item === item && (!clsCodes || clsCodes.has(l.code)) && (isDaily?l.value!=='ขาด':true)).map(l => l.code)).size;
    $('dash-scan').textContent = scanned;
   }
   renderHomeDashboard();
@@ -1491,22 +1494,23 @@ function showMissingWorkModal(cls, asgId) {
 // ==================== POPULATE DROPDOWNS ====================
 const opts=(arr,def)=>(def?`<option value="">-- ${def} --</option>`:'')+(arr||[]).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
 
-function fillAct(actId, clsId) {
+function fillAct(actId, clsId){
  const cls = $(clsId) ? $(clsId).value : '';
- const list = (ws.activities || []).filter(a => !cls || !a.class || a.class === cls);
- if ($(actId)) {
+ const list = (ws.activities||[]).filter(a => !cls || !a.class || a.class === cls);
+ if($(actId)) {
   const prev = $(actId).value;
-  $(actId).innerHTML = list.map(a => `<option value="${esc(a.id)}">${esc(a.name)}${a.class ? ' (' + esc(a.class) + ')' : ''}</option>`).join('') || '<option value="">-- ไม่มีกิจกรรม --</option>';
-  if (prev && list.some(a => a.id === prev)) $(actId).value = prev;
+  $(actId).innerHTML = list.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}${a.class?' ('+esc(a.class)+')':''}</option>`).join('') || '<option value="">-- ไม่มีกิจกรรม --</option>';
+  if(prev && list.some(a=>a.id===prev)) $(actId).value = prev;
  }
 }
 
-function onChkClassChange() {
- fillAct('chk-act', 'chk-class');
+function onChkClassChange(){
+ fillAct('chk-act','chk-class');
+ $('chk-wrap').classList.add('hidden');
 }
 
-function onRepClassChange() {
- fillAct('rep-act', 'rep-class');
+function onRepClassChange(){
+ fillAct('rep-act','rep-class');
 }
 
 function populate(){
@@ -1534,9 +1538,9 @@ function populate(){
  ['scan-sub','chk-sub','rep-sub','gr-sub'].forEach(i=>{if($(i))$(i).innerHTML=opts(ws.subjects,'เลือกวิชา')});
  if($('setup-filter')) $('setup-filter').innerHTML = '<option value="">-- แสดงทุกประเภท/วิชา --</option>' + (ws.subjects||[]).map(s=>`<option value="${esc(s)}">วิชา: ${esc(s)}</option>`).join('');
 
- fillAct('scan-act', 'scan-act-cls');
- fillAct('chk-act', 'chk-class');
- fillAct('rep-act', 'rep-class');
+ fillAct('scan-act','scan-act-cls');
+ fillAct('chk-act','chk-class');
+ fillAct('rep-act','rep-class');
 
  const behOpts = (ws.behaviors||[]).map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
  ['scan-beh','chk-beh','rep-beh'].forEach(i=>{if($(i))$(i).innerHTML=behOpts});
@@ -1611,16 +1615,22 @@ function processScan(rawCode, isKiosk = false) {
     if(type === 'daily') {
         item = $('scan-act').value;
         const obj = (ws.activities||[]).find(a=>a.id===item);
-        itemName = obj ? obj.name : '';
-        const selectedCls = $('scan-act-cls') ? $('scan-act-cls').value : '';
-        const targetCls = (obj && obj.class) || selectedCls;
-        if(targetCls && stu.class !== targetCls) {
+        if(obj && obj.class && obj.class !== stu.class) {
             playSound('err');
-            const msg = `<span style="color:#ef4444;font-weight:bold;">❌ นักเรียนอยู่ห้อง ${esc(stu.class)} (กิจกรรมนี้เฉพาะห้อง ${esc(targetCls)})</span>`;
-            if(!isKiosk) $('scan-log').innerHTML = msg;
-            else Swal.fire({icon:'error', title:'ห้องเรียนไม่ตรงกัน', text:`นักเรียนอยู่ห้อง ${stu.class}`, timer:1800, showConfirmButton:false});
+            const errMsg = `กิจกรรม "${obj.name}" กำหนดไว้เฉพาะห้อง ${obj.class} (นักเรียนอยู่ห้อง ${stu.class})`;
+            if(!isKiosk) $('scan-log').innerHTML = `<span style="color:#ef4444;font-weight:bold;">❌ ${esc(errMsg)}</span>`;
+            else Swal.fire({icon:'warning', title:'ไม่ตรงห้องเรียน', text:errMsg, timer:2000, showConfirmButton:false});
             return;
         }
+        const fCls = $('scan-act-cls') ? $('scan-act-cls').value : '';
+        if(fCls && fCls !== stu.class) {
+            playSound('err');
+            const errMsg = `กำลังสแกนเฉพาะห้อง ${fCls} (นักเรียนอยู่ห้อง ${stu.class})`;
+            if(!isKiosk) $('scan-log').innerHTML = `<span style="color:#ef4444;font-weight:bold;">❌ ${esc(errMsg)}</span>`;
+            else Swal.fire({icon:'warning', title:'ไม่ตรงห้องเรียน', text:errMsg, timer:2000, showConfirmButton:false});
+            return;
+        }
+        itemName = obj ? obj.name : '';
         val = 'มา';
     } else if(type === 'score') {
         item = $('scan-asg').value;
@@ -1715,11 +1725,17 @@ function fetchCheck() {
     const item = type==='daily' ? $('chk-act').value : (type==='score' ? $('chk-asg').value : $('chk-beh').value);
     const date = $('chk-date').value || today();
     let cls = $('chk-class').value;
-    if(type === 'daily' && !cls) {
-        const actObj = (ws.activities||[]).find(a => a.id === item);
-        if(actObj && actObj.class) cls = actObj.class;
-    }
     if(!item) return Swal.fire('แจ้งเตือน', 'กรุณาเลือกรายการ/ชิ้นงานก่อน', 'warning');
+
+    if(type === 'daily') {
+        const actObj = (ws.activities||[]).find(a => a.id === item);
+        if(actObj && actObj.class) {
+            if(cls && cls !== actObj.class) {
+                return Swal.fire('แจ้งเตือน', `กิจกรรม "${actObj.name}" กำหนดไว้เฉพาะห้อง ${actObj.class}`, 'warning');
+            }
+            if(!cls) cls = actObj.class;
+        }
+    }
 
     const students = (ws.students||[]).filter(s => !cls || s.class === cls).sort((a,b) => (a.class||'').localeCompare(b.class||'') || (Number(a.num)||0)-(Number(b.num)||0));
     if(!students.length) return Swal.fire('ไม่พบนักเรียน', 'ไม่มีรายชื่อนักเรียนในห้องที่เลือก', 'info');
@@ -2001,7 +2017,7 @@ function renderSetup() {
     const fSub = $('setup-filter').value;
     let rows = [];
     if(!fSub) {
-        (ws.activities||[]).forEach(a => rows.push({id:a.id, name:a.name, sub:a.class ? `ห้อง ${a.class}` : 'ทุกห้อง', type:'daily', label:'กิจกรรมรายวัน'}));
+        (ws.activities||[]).forEach(a => rows.push({id:a.id, name:a.name, sub:a.class?`ห้อง ${a.class}`:'ทุกห้อง', type:'daily', label:'กิจกรรมรายวัน'}));
         (ws.behaviors||[]).forEach(b => rows.push({id:b.id, name:b.name, sub:'-', type:'behavior', label:'พฤติกรรม/แต้ม'}));
     }
     (ws.assignments||[]).filter(a => !fSub || a.subject === fSub).forEach(a => {
@@ -2067,21 +2083,21 @@ async function addSetup() {
     const {value: f} = await Swal.fire({
         title: 'เพิ่มกิจกรรม / ชิ้นงาน',
         html: `
-            <select id="st-type" onchange="$('st-sub-wrap').style.display=this.value==='score'?'block':'none';$('st-cls-wrap').style.display=(this.value==='score'||this.value==='daily')?'block':'none'">
+            <select id="st-type" onchange="$('st-sub-box').style.display=this.value==='score'?'block':'none'; $('st-cls-box').style.display=(this.value==='score'||this.value==='daily')?'block':'none'">
                 <option value="score">📚 ชิ้นงาน/ใบงาน (เก็บคะแนน)</option>
                 <option value="daily">📅 กิจกรรมรายวัน / เช็คชื่อเข้าเรียน</option>
                 <option value="behavior">⭐ พฤติกรรม/แต้มความดี</option>
             </select>
-            <div id="st-sub-wrap">
+            <div id="st-sub-box">
                 <label style="display:block;text-align:left;">เลือกรายวิชา</label>
                 <select id="st-sub">${subOpts || '<option value="">-- กรุณาเพิ่มรายวิชาก่อน --</option>'}</select>
             </div>
-            <div id="st-cls-wrap">
-                <label style="display:block;text-align:left;">ระบุห้องเรียน (เลือกได้ทั้งรายห้องหรือทุกห้อง)</label>
+            <div id="st-cls-box">
+                <label style="display:block;text-align:left;">เลือกห้องเรียน</label>
                 <select id="st-cls">${clsOpts}</select>
             </div>
             <label style="display:block;text-align:left;">ชื่อชิ้นงาน / กิจกรรม</label>
-            <input id="st-name" placeholder="เช่น ใบงานที่ 1, เข้าแถวเช้า, เข้าเรียนคาบ 1">
+            <input id="st-name" placeholder="เช่น ใบงานที่ 1, เข้าแถวเช้า, เช็คชื่อคาบ 1">
         `,
         showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก',
         preConfirm: () => {
@@ -2172,11 +2188,7 @@ function startRandom() {
 function fetchReport() {
     const type = mode.reports;
     const item = type==='daily' ? $('rep-act').value : (type==='score' ? $('rep-asg').value : $('rep-beh').value);
-    let cls = $('rep-class').value;
-    if(type === 'daily' && !cls) {
-        const actObj = (ws.activities||[]).find(a => a.id === item);
-        if(actObj && actObj.class) cls = actObj.class;
-    }
+    const cls = $('rep-class').value;
     const d = $('rep-date').value || today();
     const m = $('rep-month').value || today().substring(0,7);
     if(!item) return Swal.fire('แจ้งเตือน', 'กรุณาเลือกรายการก่อนค้นหา', 'warning');
@@ -2416,20 +2428,24 @@ window.addEventListener('load', async () => {
         return;
     }
 
+    const localData = L();
+
     try {
         const {data} = await sb.auth.getSession();
         if(data?.session?.user) {
             const {data:prof} = await sb.from('profiles').select('*').eq('id', data.session.user.id).maybeSingle();
-            if(prof && prof.status === 'active') {
-                SRC = 'auth';
-                return gate({...data.session.user, ...prof});
+            if(prof && prof.status !== 'active') {
+                await sb.auth.signOut();
+                return;
             }
+            const cachedMe = (localData.sess && localData.sess.me && localData.sess.me.id === data.session.user.id) ? localData.sess.me : {};
+            SRC = 'auth';
+            return gate({...cachedMe, ...data.session.user, ...(prof || {})});
         }
     } catch(e) {}
 
-    const localData = L();
     if(localData.sess && localData.sess.me) {
-        SRC = 'local';
+        SRC = localData.sess.src || 'local';
         gate(localData.sess.me);
     }
 });
