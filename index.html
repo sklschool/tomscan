@@ -224,7 +224,7 @@ main{padding:14px 12px 20px}
         <!-- หน้าค้นหา -->
         <div id="pp-search">
             <div style="text-align:center;">
-                <img id="pp-logo" src="https://placehold.co/80x80/eef2ff/4f46e5?text=Logo" onerror="this.src='https://placehold.co/80x80/eef2ff/4f46e5?text=Logo'" style="width:80px;height:80px;object-fit:contain;border-radius:50%;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+                <img id="pp-logo" src="https://placehold.co/80x80/eef2ff/4f46e5?text=Logo" onerror="this.onerror=null;this.src='https://placehold.co/80x80/eef2ff/4f46e5?text=Logo'" style="width:80px;height:80px;object-fit:contain;border-radius:50%;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
                 <h2 id="pp-school" style="color:#2563eb;margin:0 0 10px;font-size:22px;">ชื่อโรงเรียน</h2>
                 <div style="background:#f8fafc;border:1px solid #e2e8f0;display:inline-block;padding:6px 16px;border-radius:99px;font-size:13px;color:#475569;margin-bottom:20px;"><i class="fa-solid fa-chalkboard-user"></i> ครูผู้สอน: <span id="pp-teacher">...</span></div>
                 <h3 style="margin:0 0 5px;color:#1e293b;font-size:18px;">เช็คผลนักเรียนออนไลน์</h3>
@@ -241,7 +241,7 @@ main{padding:14px 12px 20px}
 
             <div style="display:flex;align-items:center;gap:15px;margin-bottom:20px;padding:15px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;">
                 <div style="width:50px;height:50px;border-radius:50%;background:#dbeafe;color:#2563eb;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;">
-                    <img id="pp-stu-pic" src="" style="width:100%;height:100%;object-fit:cover;display:none;" onerror="this.style.display='none';$('pp-stu-icon').style.display='block';">
+                    <img id="pp-stu-pic" style="width:100%;height:100%;object-fit:cover;display:none;" onerror="this.style.display='none';var ic=document.getElementById('pp-stu-icon');if(ic)ic.style.display='block';">
                     <i id="pp-stu-icon" class="fa-solid fa-user-graduate"></i>
                 </div>
                 <div>
@@ -392,23 +392,18 @@ main{padding:14px 12px 20px}
             </div>
 
             <div id="sc-daily">
-                <div class="row" style="align-items:flex-end;margin-bottom:4px;flex-wrap:wrap;">
-                    <div style="flex:1.2;min-width:150px;">
-                        <label>ห้องเรียน</label>
+                <div class="row" style="align-items:flex-end;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:140px;">
+                        <label>ชั้นเรียน / ห้องเรียน</label>
+                        <select id="scan-act-cls" style="margin:2px 0;" onchange="try{fillAct('scan-act','scan-act-cls');updateDash()}catch(e){}"></select>
+                    </div>
+                    <div style="flex:2;min-width:220px;">
+                        <label>วิชาที่เข้าเรียน / กิจกรรมที่เช็คชื่อ</label>
                         <div style="display:flex;gap:6px;align-items:center;">
-                            <select id="scan-act-cls" style="flex:1;margin:2px 0;" onchange="try{fillAct('scan-act','scan-act-cls');updateDash()}catch(e){}"></select>
-                            <button type="button" class="ok btn-mini" style="flex:0 0 auto;" onclick="addClassroom('scan-act-cls')" title="เพิ่มห้องเรียนใหม่">+ ห้อง</button>
+                            <select id="scan-act" style="flex:1;margin:2px 0;" onchange="try{updateDash()}catch(e){}"></select>
+                            <button type="button" class="btn-mini" style="flex:0 0 auto;background:#3b82f6;" onclick="addQuickDailyActivity()" title="เพิ่มกิจกรรม/วิชาเช็คชื่อใหม่">+ เพิ่ม</button>
                         </div>
                     </div>
-                    <div style="flex:1;min-width:140px;">
-                        <label>คาบเรียน / ชั่วโมง</label>
-                        <select id="scan-period" style="margin:2px 0;" onchange="try{updateDash()}catch(e){}"></select>
-                    </div>
-                </div>
-                <label>กิจกรรม / รายวิชาที่เช็คชื่อ</label>
-                <div style="display:flex;gap:6px;align-items:center;">
-                    <select id="scan-act" style="flex:1;margin:2px 0;" onchange="try{updateDash()}catch(e){}"></select>
-                    <button type="button" class="btn-mini" style="flex:0 0 auto;background:#3b82f6;" onclick="addQuickDailyActivity()" title="เพิ่มกิจกรรมเช็คชื่อใหม่">+ เพิ่ม</button>
                 </div>
             </div>
 
@@ -467,22 +462,11 @@ main{padding:14px 12px 20px}
                 <button id="ck-s" onclick="setMode('check','score')">ชิ้นงาน/คะแนน</button>
                 <button id="ck-b" onclick="setMode('check','behavior')">พฤติกรรม/แต้ม</button>
             </div>
-            <label>ห้องเรียน</label>
-            <div style="display:flex;gap:6px;align-items:center;">
-                <select id="chk-class" style="flex:1;" onchange="onChkClassChange()"></select>
-                <button type="button" class="ok btn-mini" style="flex:0 0 auto;" onclick="addClassroom('chk-class')" title="เพิ่มห้องเรียนใหม่">+ ห้อง</button>
-            </div>
+            <label>ชั้นเรียน / ห้องเรียน</label>
+            <select id="chk-class" onchange="onChkClassChange()"></select>
             <div id="ck-daily">
-                <div class="row" style="align-items:flex-end;flex-wrap:wrap;">
-                    <div style="flex:1.4;min-width:170px;">
-                        <label>กิจกรรม / รายวิชาที่เช็คชื่อ</label>
-                        <select id="chk-act" onchange="$('chk-wrap').classList.add('hidden')"></select>
-                    </div>
-                    <div style="flex:1;min-width:140px;">
-                        <label>คาบเรียน / ชั่วโมง</label>
-                        <select id="chk-period" onchange="$('chk-wrap').classList.add('hidden')"></select>
-                    </div>
-                </div>
+                <label>วิชาที่เข้าเรียน / กิจกรรมที่เช็คชื่อ</label>
+                <select id="chk-act" onchange="$('chk-wrap').classList.add('hidden')"></select>
             </div>
             <div id="ck-score" class="hidden">
                 <label>วิชา</label>
@@ -626,10 +610,7 @@ main{padding:14px 12px 20px}
                 </div>
 
                 <div id="rp-daily">
-                    <div class="row" style="flex-wrap:wrap;">
-                        <select id="rep-act" style="flex:1.6;min-width:170px;"></select>
-                        <select id="rep-period" style="flex:1;min-width:130px;"></select>
-                    </div>
+                    <select id="rep-act"></select>
                 </div>
                 <div id="rp-score" class="hidden">
                     <select id="rep-sub" onchange="try{fillAssign('rep-asg','rep-sub')}catch(e){}"></select>
@@ -1620,7 +1601,6 @@ function updateDash() {
         const d = today(), isDaily = mode.scan === 'daily', isBeh = mode.scan === 'behavior';
         const item = isDaily ? $('scan-act').value : (isBeh ? $('scan-beh').value : $('scan-asg').value);
         const fCls = isDaily && $('scan-act-cls') ? $('scan-act-cls').value : '';
-        const fPeriod = isDaily && $('scan-period') ? $('scan-period').value : '';
         if (!item) {
             $('dash-scan').textContent = 0;
         } else {
@@ -1631,7 +1611,7 @@ function updateDash() {
                     l.type === (isDaily ? 'daily' : (isBeh ? 'behavior' : 'score')) &&
                     l.item === item &&
                     (!clsCodes || clsCodes.has(l.code)) &&
-                    (!isDaily || ((l.period || '') === fPeriod && l.value !== 'ขาด'))
+                    (!isDaily || l.value !== 'ขาด')
                 ).map(l => l.code)
             ).size;
             $('dash-scan').textContent = scanned;
@@ -1802,19 +1782,6 @@ function showMissingWorkModal(cls, asgId) {
 
 // ==================== POPULATE DROPDOWNS & HELPERS ====================
 const opts = (arr, def) => (def ? `<option value="">-- ${def} --</option>` : '') + (arr || []).map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
-const PERIODS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
-
-function fillPeriodSelect(id, includeAll = false) {
-    const el = $(id);
-    if (!el) return;
-    const prev = el.value;
-    let html = includeAll ? '<option value="ALL">รวมทุกคาบ</option>' : '';
-    html += '<option value="">ไม่ระบุคาบ / ทั้งวัน</option>';
-    html += PERIODS.map(p => `<option value="${p}">คาบที่ ${p} (ชั่วโมงที่ ${p})</option>`).join('');
-    el.innerHTML = html;
-    if (includeAll && (prev === 'ALL' || !prev)) el.value = 'ALL';
-    else if (prev && (prev === '' || PERIODS.includes(prev))) el.value = prev;
-}
 
 function parseNewClasses(raw) {
     return String(raw || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -1945,10 +1912,6 @@ function populate() {
         if (prevF && (ws.subjects || []).includes(prevF)) $('setup-filter').value = prevF;
     }
 
-    fillPeriodSelect('scan-period', false);
-    fillPeriodSelect('chk-period', false);
-    fillPeriodSelect('rep-period', true);
-
     fillAct('scan-act', 'scan-act-cls');
     fillAct('chk-act', 'chk-class');
     fillAct('rep-act', 'rep-class');
@@ -2015,11 +1978,10 @@ function processScan(rawCode, isKiosk = false) {
 
     const type = mode.scan;
     const d = today(), t = nowT();
-    let item = '', val = '', itemName = '', period = '';
+    let item = '', val = '', itemName = '';
 
     if (type === 'daily') {
         item = $('scan-act').value;
-        period = $('scan-period') ? $('scan-period').value : '';
         const obj = (ws.activities || []).find(a => a.id === item);
         if (obj && obj.class && obj.class !== stu.class) {
             playSound('err');
@@ -2056,18 +2018,16 @@ function processScan(rawCode, isKiosk = false) {
     }
 
     const dupIdx = ws.logs.findIndex(l =>
-        l.date === d && l.type === type && l.item === item && l.code === stu.code &&
-        (type !== 'daily' || (l.period || '') === period)
+        l.date === d && l.type === type && l.item === item && l.code === stu.code
     );
     if (dupIdx >= 0 && type === 'daily') {
         playSound('dup');
-        const pTxt = period ? ` · คาบที่ ${period}` : '';
-        if (!isKiosk) $('scan-log').innerHTML = `<b style="color:#d97706;">⚠️ สแกนซ้ำ: ${esc(stu.name)} (${esc(stu.class)})</b><br><small>บันทึกไว้แล้ววันนี้${esc(pTxt)}</small>`;
-        else Swal.fire({ icon: 'info', title: 'เช็คชื่อไปแล้วจ้า', text: `${stu.name}${pTxt}`, timer: 1500, showConfirmButton: false });
+        if (!isKiosk) $('scan-log').innerHTML = `<b style="color:#d97706;">⚠️ สแกนซ้ำ: ${esc(stu.name)} (${esc(stu.class)})</b><br><small>บันทึกไว้แล้ววันนี้</small>`;
+        else Swal.fire({ icon: 'info', title: 'เช็คชื่อไปแล้วจ้า', text: stu.name, timer: 1500, showConfirmButton: false });
         return;
     }
 
-    const entry = { date: d, time: t, type, item, code: stu.code, value: val, period: type === 'daily' ? period : '' };
+    const entry = { date: d, time: t, type, item, code: stu.code, value: val };
     if (dupIdx >= 0) ws.logs[dupIdx] = entry;
     else ws.logs.push(entry);
 
@@ -2075,15 +2035,14 @@ function processScan(rawCode, isKiosk = false) {
     playSound('ok');
     updateDash();
 
-    const pInfo = (type === 'daily' && period) ? ` · คาบที่ ${period}` : '';
     if (!isKiosk) {
         $('scan-log').innerHTML = `<div style="color:#10b981;font-weight:700;font-size:17px;">✅ ${esc(stu.name)} (${esc(stu.class)})</div>
-            <div style="font-size:13px;color:#475569;">${esc(itemName)}${esc(pInfo)} · ผล: <b>${esc(val)}</b> (${t})</div>`;
+            <div style="font-size:13px;color:#475569;">${esc(itemName)} · ผล: <b>${esc(val)}</b> (${t})</div>`;
     } else {
         Swal.fire({
             icon: 'success',
             title: `สวัสดี ${stu.name}`,
-            text: `บันทึก "${itemName}"${pInfo} เรียบร้อยแล้ว (${t})`,
+            text: `บันทึก "${itemName}" เรียบร้อยแล้ว (${t})`,
             timer: 1800,
             showConfirmButton: false
         });
@@ -2097,8 +2056,7 @@ async function startKiosk() {
         if (mode.scan === 'daily') {
             const actObj = (ws.activities || []).find(a => a.id === $('scan-act').value);
             const cls = $('scan-act-cls')?.value || actObj?.class || 'ทุกห้อง';
-            const prd = $('scan-period')?.value ? `คาบที่ ${$('scan-period').value}` : 'ไม่ระบุคาบ';
-            info = `${actObj ? actObj.name : 'กิจกรรมรายวัน'} · ห้อง ${cls} · ${prd}`;
+            info = `${actObj ? actObj.name : 'กิจกรรมรายวัน'} · ห้อง ${cls}`;
         } else if (mode.scan === 'score') {
             const obj = (ws.assignments || []).find(a => a.id === $('scan-asg').value);
             info = `ส่งงาน: ${obj ? obj.name : '-'}`;
@@ -2150,7 +2108,6 @@ function fetchCheck() {
     const type = mode.check;
     const item = type === 'daily' ? $('chk-act').value : (type === 'score' ? $('chk-asg').value : $('chk-beh').value);
     const date = $('chk-date').value || today();
-    const period = (type === 'daily' && $('chk-period')) ? $('chk-period').value : '';
     let cls = $('chk-class').value;
     if (!item) return Swal.fire('แจ้งเตือน', 'กรุณาเลือกรายการ/กิจกรรมก่อน (สามารถกด + เพิ่มรายวิชา/กิจกรรม ได้ที่เมนู "กิจกรรม")', 'warning');
 
@@ -2174,7 +2131,7 @@ function fetchCheck() {
     $('chk-body').innerHTML = students.map(s => {
         const log = (ws.logs || []).find(l =>
             l.type === type && l.item === item && l.code === s.code &&
-            (type === 'score' ? true : (l.date === date && (type !== 'daily' || (l.period || '') === period)))
+            (type === 'score' ? true : l.date === date)
         );
         const curVal = log ? log.value : (type === 'daily' ? 'มา' : '');
         const savedTag = log ? '<span class="badge b-ok" style="font-size:10px;padding:1px 6px;margin-left:4px;">บันทึกแล้ว</span>' : '';
@@ -2191,7 +2148,7 @@ function fetchCheck() {
         }
         return `<tr>
             <td>${esc(s.num || '-')}</td>
-            <td><b>${esc(s.name)}</b>${savedTag}<br><small style="color:#94a3b8;">${esc(s.code)} · ${esc(s.class)}${period ? ' · คาบ ' + esc(period) : ''}</small></td>
+            <td><b>${esc(s.name)}</b>${savedTag}<br><small style="color:#94a3b8;">${esc(s.code)} · ${esc(s.class)}</small></td>
             <td>${inputHtml}</td>
             <td style="text-align:center;">
                 <button class="ok" style="padding:7px 12px;font-size:13px;" onclick="saveSingleCheck('${esc(s.code)}', this)">บันทึก</button>
@@ -2204,19 +2161,18 @@ function saveSingleCheck(code, btn) {
     const type = mode.check;
     const item = type === 'daily' ? $('chk-act').value : (type === 'score' ? $('chk-asg').value : $('chk-beh').value);
     const date = $('chk-date').value || today();
-    const period = (type === 'daily' && $('chk-period')) ? $('chk-period').value : '';
     const inp = document.querySelector(`.chk-in[data-code="${cssEsc(code)}"]`);
     if (!inp) return;
     const val = inp.value.trim();
 
     const idx = ws.logs.findIndex(l =>
         l.type === type && l.item === item && l.code === code &&
-        (type === 'score' ? true : (l.date === date && (type !== 'daily' || (l.period || '') === period)))
+        (type === 'score' ? true : l.date === date)
     );
     if (val === '') {
         if (idx >= 0) ws.logs.splice(idx, 1);
     } else {
-        const entry = { date, time: nowT(), type, item, code, value: val, period: type === 'daily' ? period : '' };
+        const entry = { date, time: nowT(), type, item, code, value: val };
         if (idx >= 0) ws.logs[idx] = entry;
         else ws.logs.push(entry);
     }
@@ -2233,18 +2189,17 @@ function saveCheck() {
     const type = mode.check;
     const item = type === 'daily' ? $('chk-act').value : (type === 'score' ? $('chk-asg').value : $('chk-beh').value);
     const date = $('chk-date').value || today();
-    const period = (type === 'daily' && $('chk-period')) ? $('chk-period').value : '';
     document.querySelectorAll('.chk-in').forEach(inp => {
         const code = inp.dataset.code;
         const val = inp.value.trim();
         const idx = ws.logs.findIndex(l =>
             l.type === type && l.item === item && l.code === code &&
-            (type === 'score' ? true : (l.date === date && (type !== 'daily' || (l.period || '') === period)))
+            (type === 'score' ? true : l.date === date)
         );
         if (val === '') {
             if (idx >= 0) ws.logs.splice(idx, 1);
         } else {
-            const entry = { date, time: nowT(), type, item, code, value: val, period: type === 'daily' ? period : '' };
+            const entry = { date, time: nowT(), type, item, code, value: val };
             if (idx >= 0) ws.logs[idx] = entry;
             else ws.logs.push(entry);
         }
@@ -2252,7 +2207,7 @@ function saveCheck() {
     save();
     updateDash();
     fetchCheck();
-    Swal.fire({ icon: 'success', title: `บันทึกเรียบร้อย${period ? ' (คาบที่ ' + period + ')' : ''}!`, timer: 1500, showConfirmButton: false });
+    Swal.fire({ icon: 'success', title: 'บันทึกเรียบร้อย!', timer: 1500, showConfirmButton: false });
 }
 
 // ==================== STUDENTS (จัดการนักเรียน + แก้ไข + CSV) ====================
@@ -2368,9 +2323,8 @@ function viewStudentHistory(code) {
         if (l.type === 'daily') nm = (ws.activities.find(a => a.id === l.item) || {}).name || l.item;
         if (l.type === 'score') nm = (ws.assignments.find(a => a.id === l.item) || {}).name || l.item;
         if (l.type === 'behavior') nm = (ws.behaviors.find(b => b.id === l.item) || {}).name || l.item;
-        const pTxt = l.period ? ` (คาบ ${l.period})` : '';
         return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;">
-            <span><b>${esc(nm)}${esc(pTxt)}</b><br><small style="color:#94a3b8;">${esc(l.date)} ${esc(l.time || '')}</small></span>
+            <span><b>${esc(nm)}</b><br><small style="color:#94a3b8;">${esc(l.date)} ${esc(l.time || '')}</small></span>
             <span class="badge b-ok">${esc(l.value)}</span>
         </div>`;
     }).join('') || '<div style="color:#94a3b8;padding:12px;">ยังไม่มีประวัติ</div>';
@@ -2562,7 +2516,7 @@ async function addSubject() {
                 ${buildClassCheckboxesHtml([], 'asub')}
                 <label class="cls-cb-item" style="margin-top:10px;background:#eef2ff;border-color:#c7d2fe;">
                     <input type="checkbox" id="asub-auto-att" checked>
-                    <span style="color:#3730a3;font-size:13px;">สร้างรายการเช็คชื่อเข้าเรียนสำหรับวิชานี้ให้อัตโนมัติ (ใช้สแกนรายคาบ/รายวันได้ทันที)</span>
+                    <span style="color:#3730a3;font-size:13px;">สร้างรายการเช็คชื่อเข้าเรียนสำหรับวิชานี้ให้อัตโนมัติ (ใช้สแกน/เช็คชื่อรายวันได้ทันที)</span>
                 </label>
             </div>
         `,
@@ -2912,7 +2866,6 @@ function fetchReport() {
     const cls = $('rep-class').value;
     const d = $('rep-date').value || today();
     const m = $('rep-month').value || today().substring(0, 7);
-    const pFilter = (type === 'daily' && $('rep-period')) ? $('rep-period').value : 'ALL';
     if (!item) return Swal.fire('แจ้งเตือน', 'กรุณาเลือกรายการก่อนค้นหา', 'warning');
 
     const students = (ws.students || []).filter(s => !cls || s.class === cls);
@@ -2922,7 +2875,6 @@ function fetchReport() {
     students.forEach(s => {
         const myLogs = (ws.logs || []).filter(l => {
             if (l.type !== type || l.item !== item || l.code !== s.code) return false;
-            if (type === 'daily' && pFilter !== 'ALL' && (l.period || '') !== pFilter) return false;
             if (repTimeView === 'daily' && type !== 'score') return l.date === d;
             if (repTimeView === 'month') return String(l.date || '').startsWith(m);
             return true;
@@ -2933,9 +2885,6 @@ function fetchReport() {
             if (repTimeView === 'daily') {
                 if (!myLogs.length) {
                     res = 'ไม่พบข้อมูล';
-                } else if (pFilter === 'ALL' && myLogs.some(l => l.period)) {
-                    res = myLogs.map(l => `${l.period ? 'คาบ' + l.period + ':' : ''}${l.value}`).join(', ');
-                    if (myLogs.some(l => l.value === 'มา')) doneCount++;
                 } else {
                     res = myLogs[myLogs.length - 1].value;
                     if (res === 'มา') doneCount++;
@@ -2964,8 +2913,8 @@ function fetchReport() {
     $('rep-pct').textContent = `${pct}%`;
 
     $('rep-body').innerHTML = repRows.map(r => {
-        const badRes = r.res === 'ค้างส่ง' || r.res === 'ขาด' || r.res === 'ไม่พบข้อมูล' || r.res === 'มา 0 ครั้ง' || (r.res.includes('ขาด') && !r.res.includes('มา'));
-        const warnRes = r.res === 'ลา' || r.res === 'ป่วย' || (r.res.includes('ขาด') && r.res.includes('มา'));
+        const badRes = r.res === 'ค้างส่ง' || r.res === 'ขาด' || r.res === 'ไม่พบข้อมูล' || r.res === 'มา 0 ครั้ง';
+        const warnRes = r.res === 'ลา' || r.res === 'ป่วย';
         const bCls = badRes ? 'b-no' : (warnRes ? 'b-wait' : 'b-ok');
         return `
             <tr>
